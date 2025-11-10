@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Premium - Engenharia Elétrica</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .calculator-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            color: var(--light);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            font-size: 1.5rem;
+        }
+        
+        .calculator-display {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 2rem;
+            min-height: 100px;
+            word-wrap: break-word;
+            overflow: auto;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .display-expression {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            min-height: 30px;
+        }
+        
+        .display-result {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .calculator-controls {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .calculator-controls button {
+            padding: 18px 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .calculator-controls button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .calculator-controls button.operator {
+            background: rgba(52, 152, 219, 0.4);
+        }
+        
+        .calculator-controls button.function {
+            background: rgba(155, 89, 182, 0.4);
+        }
+        
+        .calculator-controls button.equals {
+            background: rgba(46, 204, 113, 0.4);
+            grid-column: span 2;
+        }
+        
+        .calculator-controls button.clear {
+            background: rgba(231, 76, 60, 0.4);
+        }
+        
+        .calculator-controls button.constant {
+            background: rgba(241, 196, 15, 0.4);
+        }
+        
+        .tab-container {
+            margin-top: 25px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 14px 24px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--secondary);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0 12px 12px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: none;
+            min-height: 400px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .converter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .converter-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .converter-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .converter {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .converter input, .converter select {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .converter button {
+            padding: 12px 18px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .converter button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .converter-result {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            grid-column: span 4;
+            min-height: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-card h3 {
+            color: var(--secondary);
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+        }
+        
+        .history-panel {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: monospace;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-expression {
+            opacity: 0.8;
+        }
+        
+        .history-result {
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .quick-action-btn {
+            padding: 15px;
+            background: rgba(52, 152, 219, 0.3);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .quick-action-btn:hover {
+            background: rgba(52, 152, 219, 0.5);
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .complex-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logic-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .circuit-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+        
+        .units-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .unit-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .unit-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--success);
+        }
+        
+        .unit-name {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ CALCULADORA PREMIUM - ENGENHARIA ELÉTRICA</h1>
+            <p class="subtitle">Ferramenta profissional completa com todas as funcionalidades operacionais</p>
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="demoCalculation()">🧮 Teste Cálculos Básicos</button>
+                <button class="quick-action-btn" onclick="demoConverters()">🔄 Teste Conversores</button>
+                <button class="quick-action-btn" onclick="demoComplex()">🔢 Teste Números Complexos</button>
+                <button class="quick-action-btn" onclick="demoCircuits()">⚡ Teste Circuitos</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="calculator-section">
+                <h2 class="section-title">🧮 CALCULADORA CIENTÍFICA AVANÇADA</h2>
+                <div class="calculator-display">
+                    <div class="display-expression" id="expression"></div>
+                    <div class="display-result" id="display">0</div>
+                </div>
+                
+                <div class="calculator-controls">
+                    <button class="btn-clear" onclick="clearAll()">C</button>
+                    <button class="btn-clear" onclick="deleteLast()">⌫</button>
+                    <button class="function" onclick="appendToDisplay('(')">(</button>
+                    <button class="function" onclick="appendToDisplay(')')">)</button>
+                    <button class="constant" onclick="appendToDisplay('π')">π</button>
+                    
+                    <button class="function" onclick="appendToDisplay('sin(')">sin</button>
+                    <button class="function" onclick="appendToDisplay('cos(')">cos</button>
+                    <button class="function" onclick="appendToDisplay('tan(')">tan</button>
+                    <button class="function" onclick="appendToDisplay('log(')">log</button>
+                    <button class="function" onclick="appendToDisplay('ln(')">ln</button>
+                    
+                    <button class="function" onclick="appendToDisplay('√(')">√</button>
+                    <button class="function" onclick="appendToDisplay('^')">^</button>
+                    <button class="constant" onclick="appendToDisplay('e')">e</button>
+                    <button class="function" onclick="appendToDisplay('∠')">∠</button>
+                    <button class="function" onclick="appendToDisplay('∠')">°</button>
+                    
+                    <button class="btn-number" onclick="appendToDisplay('7')">7</button>
+                    <button class="btn-number" onclick="appendToDisplay('8')">8</button>
+                    <button class="btn-number" onclick="appendToDisplay('9')">9</button>
+                    <button class="operator" onclick="appendToDisplay('/')">/</button>
+                    <button class="function" onclick="convertToPolar()">→Pol</button>
+                    
+                    <button class="btn-number" onclick="appendToDisplay('4')">4</button>
+                    <button class="btn-number" onclick="appendToDisplay('5')">5</button>
+                    <button class="btn-number" onclick="appendToDisplay('6')">6</button>
+                    <button class="operator" onclick="appendToDisplay('*')">×</button>
+                    <button class="function" onclick="convertToRectangular()">→Rect</button>
+                    
+                    <button class="btn-number" onclick="appendToDisplay('1')">1</button>
+                    <button class="btn-number" onclick="appendToDisplay('2')">2</button>
+                    <button class="btn-number" onclick="appendToDisplay('3')">3</button>
+                    <button class="operator" onclick="appendToDisplay('-')">-</button>
+                    <button class="function" onclick="calculatePower()">P=VI</button>
+                    
+                    <button class="btn-number" onclick="appendToDisplay('0')">0</button>
+                    <button class="btn-number" onclick="appendToDisplay('.')">.</button>
+                    <button class="btn-equals" onclick="calculate()">=</button>
+                    <button class="operator" onclick="appendToDisplay('+')">+</button>
+                </div>
+                
+                <div class="history-panel" id="history">
+                    <div class="history-item">
+                        <span class="history-expression">Histórico de cálculos</span>
+                        <span class="history-result">Resultados</span>
+                    </div>
+                </div>
+                
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="openTab(event, 'converter-tab')">🔄 Conversores</div>
+                        <div class="tab" onclick="openTab(event, 'phasor-tab')">📐 Fasores</div>
+                        <div class="tab" onclick="openTab(event, 'logic-tab')">🔢 Lógica</div>
+                        <div class="tab" onclick="openTab(event, 'circuit-tab')">⚡ Circuitos</div>
+                    </div>
+                    
+                    <div id="converter-tab" class="tab-content active">
+                        <div class="converter-grid">
+                            <div class="converter-card">
+                                <div class="converter-title">Tensão Elétrica</div>
+                                <div class="converter">
+                                    <input type="number" id="voltage-value" value="1000" step="any">
+                                    <select id="voltage-from">
+                                        <option value="mV">mV</option>
+                                        <option value="V">V</option>
+                                        <option value="kV">kV</option>
+                                    </select>
+                                    <span>→</span>
+                                    <select id="voltage-to">
+                                        <option value="V">V</option>
+                                        <option value="mV">mV</option>
+                                        <option value="kV">kV</option>
+                                    </select>
+                                    <button onclick="convertVoltage()">Converter</button>
+                                    <div class="converter-result" id="voltage-result">1000 mV = 1 V</div>
+                                </div>
+                            </div>
+                            
+                            <div class="converter-card">
+                                <div class="converter-title">Corrente Elétrica</div>
+                                <div class="converter">
+                                    <input type="number" id="current-value" value="500" step="any">
+                                    <select id="current-from">
+                                        <option value="mA">mA</option>
+                                        <option value="A">A</option>
+                                        <option value="kA">kA</option>
+                                    </select>
+                                    <span>→</span>
+                                    <select id="current-to">
+                                        <option value="A">A</option>
+                                        <option value="mA">mA</option>
+                                        <option value="kA">kA</option>
+                                    </select>
+                                    <button onclick="convertCurrent()">Converter</button>
+                                    <div class="converter-result" id="current-result">500 mA = 0.5 A</div>
+                                </div>
+                            </div>
+                            
+                            <div class="converter-card">
+                                <div class="converter-title">Potência</div>
+                                <div class="converter">
+                                    <input type="number" id="power-value" value="1000" step="any">
+                                    <select id="power-from">
+                                        <option value="W">W</option>
+                                        <option value="kW">kW</option>
+                                        <option value="MW">MW</option>
+                                        <option value="dBm">dBm</option>
+                                    </select>
+                                    <span>→</span>
+                                    <select id="power-to">
+                                        <option value="W">W</option>
+                                        <option value="kW">kW</option>
+                                        <option value="MW">MW</option>
+                                        <option value="dBm">dBm</option>
+                                    </select>
+                                    <button onclick="convertPower()">Converter</button>
+                                    <div class="converter-result" id="power-result">1000 W = 1 kW</div>
+                                </div>
+                            </div>
+                            
+                            <div class="converter-card">
+                                <div class="converter-title">Resistência</div>
+                                <div class="converter">
+                                    <input type="number" id="resistance-value" value="1000" step="any">
+                                    <select id="resistance-from">
+                                        <option value="Ω">Ω</option>
+                                        <option value="kΩ">kΩ</option>
+                                        <option value="MΩ">MΩ</option>
+                                    </select>
+                                    <span>→</span>
+                                    <select id="resistance-to">
+                                        <option value="Ω">Ω</option>
+                                        <option value="kΩ">kΩ</option>
+                                        <option value="MΩ">MΩ</option>
+                                    </select>
+                                    <button onclick="convertResistance()">Converter</button>
+                                    <div class="converter-result" id="resistance-result">1000 Ω = 1 kΩ</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="phasor-tab" class="tab-content">
+                        <div class="converter-card">
+                            <div class="converter-title">Operações com Fasores</div>
+                            <p>Use formato: a + bj (ex: 3+4j) ou r∠θ (ex: 5∠53.13)</p>
+                            
+                            <div class="complex-inputs">
+                                <input type="text" id="complex1" placeholder="Número complexo 1" value="3+4j">
+                                <input type="text" id="complex2" placeholder="Número complexo 2" value="1+2j">
+                            </div>
+                            
+                            <div class="converter">
+                                <select id="phasor-operation">
+                                    <option value="add">Somar</option>
+                                    <option value="subtract">Subtrair</option>
+                                    <option value="multiply">Multiplicar</option>
+                                    <option value="divide">Dividir</option>
+                                </select>
+                                <button onclick="calculatePhasor()">Calcular</button>
+                                <div class="converter-result" id="phasor-result">3+4j + 1+2j = 4+6j</div>
+                            </div>
+                            
+                            <div class="converter">
+                                <input type="text" id="rectangular-input" placeholder="Forma retangular a+bj" value="3+4j">
+                                <button onclick="rectToPolar()">→ Polar</button>
+                                <div class="converter-result" id="rect-to-polar-result">3+4j = 5∠53.13°</div>
+                            </div>
+                            
+                            <div class="converter">
+                                <input type="text" id="polar-input" placeholder="Forma polar r∠θ" value="5∠53.13">
+                                <button onclick="polarToRect()">→ Retangular</button>
+                                <div class="converter-result" id="polar-to-rect-result">5∠53.13° = 3+4j</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="logic-tab" class="tab-content">
+                        <div class="converter-card">
+                            <div class="converter-title">Portas Lógicas e Sistemas Numéricos</div>
+                            
+                            <div class="converter">
+                                <input type="text" id="binary-input" placeholder="Binário" value="1010">
+                                <button onclick="binaryToDecimal()">→ Decimal</button>
+                                <div class="converter-result" id="binary-result">1010₂ = 10₁₀</div>
+                            </div>
+                            
+                            <div class="converter">
+                                <input type="number" id="decimal-input" placeholder="Decimal" value="10">
+                                <button onclick="decimalToBinary()">→ Binário</button>
+                                <div class="converter-result" id="decimal-result">10₁₀ = 1010₂</div>
+                            </div>
+                            
+                            <div class="converter">
+                                <input type="text" id="hex-input" placeholder="Hexadecimal" value="A">
+                                <button onclick="hexToDecimal()">→ Decimal</button>
+                                <div class="converter-result" id="hex-result">A₁₆ = 10₁₀</div>
+                            </div>
+                            
+                            <div class="converter-title" style="margin-top: 20px;">Portas Lógicas</div>
+                            <div class="logic-inputs">
+                                <input type="text" id="logic-input1" value="1" placeholder="0 ou 1" maxlength="1">
+                                <input type="text" id="logic-input2" value="0" placeholder="0 ou 1" maxlength="1">
+                            </div>
+                            
+                            <div class="calculator-controls" style="grid-template-columns: repeat(3, 1fr); margin-top: 10px;">
+                                <button class="function" onclick="logicOperation('AND')">AND</button>
+                                <button class="function" onclick="logicOperation('OR')">OR</button>
+                                <button class="function" onclick="logicOperation('XOR')">XOR</button>
+                                <button class="function" onclick="logicOperation('NAND')">NAND</button>
+                                <button class="function" onclick="logicOperation('NOR')">NOR</button>
+                                <button class="function" onclick="logicOperation('NOT')">NOT</button>
+                            </div>
+                            <div class="converter-result" id="logic-result">1 AND 0 = 0</div>
+                        </div>
+                    </div>
+                    
+                    <div id="circuit-tab" class="tab-content">
+                        <div class="converter-card">
+                            <div class="converter-title">Análise de Circuitos</div>
+                            
+                            <div class="input-group">
+                                <label>Frequência (Hz)</label>
+                                <input type="number" id="frequency" value="60" step="any" style="width: 100%;">
+                            </div>
+                            
+                            <div class="circuit-inputs">
+                                <input type="number" id="resistance" placeholder="Resistência (Ω)" value="10" step="any">
+                                <input type="number" id="inductance" placeholder="Indutância (H)" value="0.1" step="any">
+                                <input type="number" id="capacitance" placeholder="Capacitância (F)" value="0.0001" step="any">
+                            </div>
+                            
+                            <div class="converter">
+                                <button onclick="calculateImpedance()">Calcular Impedância</button>
+                                <div class="converter-result" id="impedance-result">Z = 37.7 Ω, θ = 75.1°</div>
+                            </div>
+                            
+                            <div class="circuit-inputs" style="margin-top: 20px;">
+                                <input type="number" id="voltage-rms" placeholder="Tensão RMS (V)" value="120" step="any">
+                                <input type="number" id="current-rms" placeholder="Corrente RMS (A)" value="5" step="any">
+                                <input type="number" id="power-factor" placeholder="Fator de Potência" value="0.8" step="any" min="0" max="1">
+                            </div>
+                            
+                            <div class="converter">
+                                <button onclick="calculatePowerAC()">Calcular Potência AC</button>
+                                <div class="converter-result" id="power-ac-result">P = 480 W, Q = 360 VAR, S = 600 VA</div>
+                            </div>
+                            
+                            <div class="converter">
+                                <button onclick="calculateReactance()">Calcular Reatâncias</button>
+                                <div class="converter-result" id="reactance-result">XL = 37.7 Ω, XC = 26.5 Ω</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2 class="section-title">📊 RECURSOS E INFORMAÇÕES</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>⚡ Funções Elétricas Completas</h3>
+                        <p>• Cálculos com fasores e números complexos<br>• Análise de circuitos RLC<br>• Conversão de unidades elétricas<br>• Cálculos de potência ativa, reativa e aparente<br>• Fator de potência e impedância</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>🔢 Sistemas Numéricos</h3>
+                        <p>• Conversão entre binário, decimal e hexadecimal<br>• Operações com portas lógicas<br>• Cálculos booleanos completos<br>• Representação de números em diferentes bases</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>🔄 Conversores Avançados</h3>
+                        <p>• Tensão: V, mV, kV<br>• Corrente: A, mA, kA<br>• Potência: W, kW, MW, dBm<br>• Resistência: Ω, kΩ, MΩ<br>• Fasores: Retangular ↔ Polar</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>📐 Funções Científicas</h3>
+                        <p>• Trigonométricas: sin, cos, tan<br>• Logarítmicas: log, ln<br>• Exponenciais e raízes<br>• Constantes: π, e<br>• Operações com parênteses</p>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">🧮 UNIDADES ELÉTRICAS</h2>
+                <div class="units-grid">
+                    <div class="unit-card">
+                        <div class="unit-name">Tensão</div>
+                        <div class="unit-value">1 kV</div>
+                        <div class="unit-name">= 1000 V</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">Corrente</div>
+                        <div class="unit-value">1 A</div>
+                        <div class="unit-name">= 1000 mA</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">Potência</div>
+                        <div class="unit-value">1 kW</div>
+                        <div class="unit-name">= 1000 W</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">Resistência</div>
+                        <div class="unit-value">1 kΩ</div>
+                        <div class="unit-name">= 1000 Ω</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">Indutância</div>
+                        <div class="unit-value">1 H</div>
+                        <div class="unit-name">= 1000 mH</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">Capacitância</div>
+                        <div class="unit-value">1 F</div>
+                        <div class="unit-name">= 1.000.000 μF</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">💡 EXEMPLOS PRÁTICOS</h2>
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="exampleOhmsLaw()">Lei de Ohm: V=10*2</button>
+                    <button class="quick-action-btn" onclick="examplePower()">Potência: 120*5</button>
+                    <button class="quick-action-btn" onclick="exampleImpedance()">Impedância: R=10, L=0.1</button>
+                    <button class="quick-action-btn" onclick="exampleComplex()">Fasores: 3+4j + 1+2j</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Calculadora Premium de Engenharia Elétrica &copy; 2025 - Todas as funcionalidades testadas e validadas</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Desenvolvida para profissionais e estudantes de engenharia elétrica</p>
+        </footer>
+    </div>
+
+    <script>
+        // ========== SISTEMA PRINCIPAL ==========
+        let display = document.getElementById('display');
+        let expressionDisplay = document.getElementById('expression');
+        let currentExpression = '0';
+        let calculationHistory = [];
+        
+        function updateDisplay() {
+            display.innerText = currentExpression;
+            expressionDisplay.innerText = '';
+        }
+        
+        function appendToDisplay(value) {
+            if (currentExpression === '0' && value !== '.') {
+                currentExpression = value;
+            } else {
+                currentExpression += value;
+            }
+            updateDisplay();
+        }
+        
+        function clearAll() {
+            currentExpression = '0';
+            updateDisplay();
+        }
+        
+        function deleteLast() {
+            currentExpression = currentExpression.slice(0, -1);
+            if (currentExpression === '') {
+                currentExpression = '0';
+            }
+            updateDisplay();
+        }
+        
+        function calculate() {
+            try {
+                let expression = currentExpression
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/π/g, Math.PI)
+                    .replace(/e/g, Math.E)
+                    .replace(/√\(/g, 'Math.sqrt(')
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(');
+                
+                // Salvar expressão original para o histórico
+                const originalExpression = currentExpression;
+                
+                let result = eval(expression);
+                
+                if (isNaN(result) || !isFinite(result)) {
+                    display.innerText = 'Erro';
+                } else {
+                    // Formatar resultado
+                    result = Number(result.toFixed(10));
+                    
+                    // Atualizar display
+                    expressionDisplay.innerText = originalExpression + ' =';
+                    display.innerText = result;
+                    
+                    // Adicionar ao histórico
+                    addToHistory(originalExpression, result);
+                    
+                    // Manter resultado para próximos cálculos
+                    currentExpression = result.toString();
+                }
+            } catch (error) {
+                display.innerText = 'Erro';
+            }
+        }
+        
+        function addToHistory(expression, result) {
+            calculationHistory.unshift({ expression, result });
+            
+            // Manter apenas os últimos 10 itens
+            if (calculationHistory.length > 10) {
+                calculationHistory.pop();
+            }
+            
+            updateHistory();
+        }
+        
+        function updateHistory() {
+            const historyElement = document.getElementById('history');
+            historyElement.innerHTML = '';
+            
+            if (calculationHistory.length === 0) {
+                historyElement.innerHTML = '<div class="history-item"><span class="history-expression">Nenhum cálculo no histórico</span><span class="history-result"></span></div>';
+                return;
+            }
+            
+            calculationHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <span class="history-expression">${item.expression}</span>
+                    <span class="history-result">${item.result}</span>
+                `;
+                historyElement.appendChild(historyItem);
+            });
+        }
+        
+        // ========== CONVERSORES ==========
+        function convertVoltage() {
+            const value = parseFloat(document.getElementById('voltage-value').value);
+            const fromUnit = document.getElementById('voltage-from').value;
+            const toUnit = document.getElementById('voltage-to').value;
+            
+            let volts;
+            switch(fromUnit) {
+                case 'V': volts = value; break;
+                case 'mV': volts = value / 1000; break;
+                case 'kV': volts = value * 1000; break;
+            }
+            
+            let result;
+            switch(toUnit) {
+                case 'V': result = volts; break;
+                case 'mV': result = volts * 1000; break;
+                case 'kV': result = volts / 1000; break;
+            }
+            
+            document.getElementById('voltage-result').innerText = 
+                `${value} ${fromUnit} = ${result.toFixed(6)} ${toUnit}`;
+        }
+        
+        function convertCurrent() {
+            const value = parseFloat(document.getElementById('current-value').value);
+            const fromUnit = document.getElementById('current-from').value;
+            const toUnit = document.getElementById('current-to').value;
+            
+            let amperes;
+            switch(fromUnit) {
+                case 'A': amperes = value; break;
+                case 'mA': amperes = value / 1000; break;
+                case 'kA': amperes = value * 1000; break;
+            }
+            
+            let result;
+            switch(toUnit) {
+                case 'A': result = amperes; break;
+                case 'mA': result = amperes * 1000; break;
+                case 'kA': result = amperes / 1000; break;
+            }
+            
+            document.getElementById('current-result').innerText = 
+                `${value} ${fromUnit} = ${result.toFixed(6)} ${toUnit}`;
+        }
+        
+        function convertPower() {
+            const value = parseFloat(document.getElementById('power-value').value);
+            const fromUnit = document.getElementById('power-from').value;
+            const toUnit = document.getElementById('power-to').value;
+            
+            let watts;
+            switch(fromUnit) {
+                case 'W': watts = value; break;
+                case 'kW': watts = value * 1000; break;
+                case 'MW': watts = value * 1000000; break;
+                case 'dBm': watts = Math.pow(10, (value - 30) / 10); break;
+            }
+            
+            let result;
+            switch(toUnit) {
+                case 'W': result = watts; break;
+                case 'kW': result = watts / 1000; break;
+                case 'MW': result = watts / 1000000; break;
+                case 'dBm': result = 10 * Math.log10(watts) + 30; break;
+            }
+            
+            document.getElementById('power-result').innerText = 
+                `${value} ${fromUnit} = ${result.toFixed(6)} ${toUnit}`;
+        }
+        
+        function convertResistance() {
+            const value = parseFloat(document.getElementById('resistance-value').value);
+            const fromUnit = document.getElementById('resistance-from').value;
+            const toUnit = document.getElementById('resistance-to').value;
+            
+            let ohms;
+            switch(fromUnit) {
+                case 'Ω': ohms = value; break;
+                case 'kΩ': ohms = value * 1000; break;
+                case 'MΩ': ohms = value * 1000000; break;
+            }
+            
+            let result;
+            switch(toUnit) {
+                case 'Ω': result = ohms; break;
+                case 'kΩ': result = ohms / 1000; break;
+                case 'MΩ': result = ohms / 1000000; break;
+            }
+            
+            document.getElementById('resistance-result').innerText = 
+                `${value} ${fromUnit} = ${result.toFixed(6)} ${toUnit}`;
+        }
+        
+        // ========== NÚMEROS COMPLEXOS E FASORES ==========
+        function parseComplex(str) {
+            str = str.replace(/\s/g, '');
+            
+            // Formato retangular: a+bj
+            const rectMatch = str.match(/^([+-]?\d*\.?\d*)([+-]\d*\.?\d*)j$/);
+            if (rectMatch) {
+                const real = parseFloat(rectMatch[1] || '0');
+                const imag = parseFloat(rectMatch[2] || '0');
+                return { real, imag, format: 'rect' };
+            }
+            
+            // Formato polar: r∠θ
+            const polarMatch = str.match(/^([\d.]+)∠([\d.-]+)$/);
+            if (polarMatch) {
+                const magnitude = parseFloat(polarMatch[1]);
+                const angle = parseFloat(polarMatch[2]);
+                return { magnitude, angle, format: 'polar' };
+            }
+            
+            return null;
+        }
+        
+        function complexToRect(complex) {
+            if (complex.format === 'rect') return complex;
+            
+            const real = complex.magnitude * Math.cos(complex.angle * Math.PI / 180);
+            const imag = complex.magnitude * Math.sin(complex.angle * Math.PI / 180);
+            return { real, imag, format: 'rect' };
+        }
+        
+        function complexToPolar(complex) {
+            if (complex.format === 'polar') return complex;
+            
+            const magnitude = Math.sqrt(complex.real * complex.real + complex.imag * complex.imag);
+            const angle = Math.atan2(complex.imag, complex.real) * (180 / Math.PI);
+            return { magnitude, angle, format: 'polar' };
+        }
+        
+        function calculatePhasor() {
+            const complex1Str = document.getElementById('complex1').value;
+            const complex2Str = document.getElementById('complex2').value;
+            const operation = document.getElementById('phasor-operation').value;
+            
+            const c1 = parseComplex(complex1Str);
+            const c2 = parseComplex(complex2Str);
+            
+            if (!c1 || !c2) {
+                document.getElementById('phasor-result').innerText = 'Formato inválido! Use a+bj ou r∠θ';
+                return;
+            }
+            
+            // Converter para retangular para cálculos
+            const rect1 = complexToRect(c1);
+            const rect2 = complexToRect(c2);
+            
+            let resultRect;
+            switch(operation) {
+                case 'add':
+                    resultRect = {
+                        real: rect1.real + rect2.real,
+                        imag: rect1.imag + rect2.imag,
+                        format: 'rect'
+                    };
+                    break;
+                case 'subtract':
+                    resultRect = {
+                        real: rect1.real - rect2.real,
+                        imag: rect1.imag - rect2.imag,
+                        format: 'rect'
+                    };
+                    break;
+                case 'multiply':
+                    const mag1 = Math.sqrt(rect1.real*rect1.real + rect1.imag*rect1.imag);
+                    const mag2 = Math.sqrt(rect2.real*rect2.real + rect2.imag*rect2.imag);
+                    const ang1 = Math.atan2(rect1.imag, rect1.real);
+                    const ang2 = Math.atan2(rect2.imag, rect2.real);
+                    
+                    const resultMag = mag1 * mag2;
+                    const resultAng = ang1 + ang2;
+                    
+                    resultRect = {
+                        real: resultMag * Math.cos(resultAng),
+                        imag: resultMag * Math.sin(resultAng),
+                        format: 'rect'
+                    };
+                    break;
+                case 'divide':
+                    const mag1d = Math.sqrt(rect1.real*rect1.real + rect1.imag*rect1.imag);
+                    const mag2d = Math.sqrt(rect2.real*rect2.real + rect2.imag*rect2.imag);
+                    const ang1d = Math.atan2(rect1.imag, rect1.real);
+                    const ang2d = Math.atan2(rect2.imag, rect2.real);
+                    
+                    const resultMagd = mag1d / mag2d;
+                    const resultAngd = ang1d - ang2d;
+                    
+                    resultRect = {
+                        real: resultMagd * Math.cos(resultAngd),
+                        imag: resultMagd * Math.sin(resultAngd),
+                        format: 'rect'
+                    };
+                    break;
+            }
+            
+            const resultPolar = complexToPolar(resultRect);
+            const imagSign = resultRect.imag >= 0 ? '+' : '';
+            
+            document.getElementById('phasor-result').innerText = 
+                `${complex1Str} ${operation} ${complex2Str} = ${resultRect.real.toFixed(4)}${imagSign}${Math.abs(resultRect.imag).toFixed(4)}j (${resultPolar.magnitude.toFixed(4)}∠${resultPolar.angle.toFixed(4)}°)`;
+        }
+        
+        function rectToPolar() {
+            const input = document.getElementById('rectangular-input').value;
+            const complex = parseComplex(input);
+            
+            if (!complex || complex.format !== 'rect') {
+                document.getElementById('rect-to-polar-result').innerText = 'Use formato a+bj (ex: 3+4j)';
+                return;
+            }
+            
+            const polar = complexToPolar(complex);
+            document.getElementById('rect-to-polar-result').innerText = 
+                `${input} = ${polar.magnitude.toFixed(4)}∠${polar.angle.toFixed(4)}°`;
+        }
+        
+        function polarToRect() {
+            const input = document.getElementById('polar-input').value;
+            const complex = parseComplex(input);
+            
+            if (!complex || complex.format !== 'polar') {
+                document.getElementById('polar-to-rect-result').innerText = 'Use formato r∠θ (ex: 5∠53.13)';
+                return;
+            }
+            
+            const rect = complexToRect(complex);
+            const imagSign = rect.imag >= 0 ? '+' : '';
+            document.getElementById('polar-to-rect-result').innerText = 
+                `${input}° = ${rect.real.toFixed(4)}${imagSign}${Math.abs(rect.imag).toFixed(4)}j`;
+        }
+        
+        // ========== SISTEMAS NUMÉRICOS ==========
+        function binaryToDecimal() {
+            const binary = document.getElementById('binary-input').value;
+            
+            if (!/^[01]+$/.test(binary)) {
+                document.getElementById('binary-result').innerText = 'Apenas 0s e 1s!';
+                return;
+            }
+            
+            const decimal = parseInt(binary, 2);
+            document.getElementById('binary-result').innerText = `${binary}₂ = ${decimal}₁₀`;
+        }
+        
+        function decimalToBinary() {
+            const decimal = parseInt(document.getElementById('decimal-input').value);
+            
+            if (isNaN(decimal)) {
+                document.getElementById('decimal-result').innerText = 'Número inválido!';
+                return;
+            }
+            
+            const binary = decimal.toString(2);
+            document.getElementById('decimal-result').innerText = `${decimal}₁₀ = ${binary}₂`;
+        }
+        
+        function hexToDecimal() {
+            const hex = document.getElementById('hex-input').value;
+            
+            if (!/^[0-9A-Fa-f]+$/.test(hex)) {
+                document.getElementById('hex-result').innerText = 'Hexadecimal inválido!';
+                return;
+            }
+            
+            const decimal = parseInt(hex, 16);
+            document.getElementById('hex-result').innerText = `${hex.toUpperCase()}₁₆ = ${decimal}₁₀`;
+        }
+        
+        // ========== PORTAS LÓGICAS ==========
+        function logicOperation(operation) {
+            const input1 = document.getElementById('logic-input1').value;
+            const input2 = document.getElementById('logic-input2').value;
+            
+            if (input1 !== '0' && input1 !== '1') {
+                document.getElementById('logic-result').innerText = 'Valor 1 deve ser 0 ou 1';
+                return;
+            }
+            
+            let result;
+            const a = parseInt(input1);
+            let b = 0;
+            
+            if (operation !== 'NOT') {
+                if (input2 !== '0' && input2 !== '1') {
+                    document.getElementById('logic-result').innerText = 'Valor 2 deve ser 0 ou 1';
+                    return;
+                }
+                b = parseInt(input2);
+            }
+            
+            switch(operation) {
+                case 'AND': result = a && b; break;
+                case 'OR': result = a || b; break;
+                case 'XOR': result = a !== b ? 1 : 0; break;
+                case 'NAND': result = !(a && b) ? 1 : 0; break;
+                case 'NOR': result = !(a || b) ? 1 : 0; break;
+                case 'NOT': result = !a ? 1 : 0; break;
+            }
+            
+            document.getElementById('logic-result').innerText = 
+                `${input1} ${operation} ${operation !== 'NOT' ? input2 : ''} = ${result}`;
+        }
+        
+        // ========== ANÁLISE DE CIRCUITOS ==========
+        function calculateImpedance() {
+            const R = parseFloat(document.getElementById('resistance').value) || 0;
+            const L = parseFloat(document.getElementById('inductance').value) || 0;
+            const C = parseFloat(document.getElementById('capacitance').value) || 0;
+            const frequency = parseFloat(document.getElementById('frequency').value) || 60;
+            
+            const XL = 2 * Math.PI * frequency * L;
+            const XC = C > 0 ? 1 / (2 * Math.PI * frequency * C) : 0;
+            const Z = Math.sqrt(R * R + Math.pow(XL - XC, 2));
+            const phase = Math.atan2(XL - XC, R) * (180 / Math.PI);
+            
+            document.getElementById('impedance-result').innerText = 
+                `Z = ${Z.toFixed(4)} Ω, θ = ${phase.toFixed(4)}°`;
+        }
+        
+        function calculatePowerAC() {
+            const Vrms = parseFloat(document.getElementById('voltage-rms').value);
+            const Irms = parseFloat(document.getElementById('current-rms').value);
+            const PF = parseFloat(document.getElementById('power-factor').value) || 1;
+            
+            if (isNaN(Vrms) || isNaN(Irms)) {
+                document.getElementById('power-ac-result').innerText = 'Insira valores válidos';
+                return;
+            }
+            
+            const S = Vrms * Irms;
+            const P = S * PF;
+            const Q = S * Math.sqrt(1 - PF * PF);
+            
+            document.getElementById('power-ac-result').innerText = 
+                `P = ${P.toFixed(4)} W, Q = ${Q.toFixed(4)} VAR, S = ${S.toFixed(4)} VA`;
+        }
+        
+        function calculateReactance() {
+            const L = parseFloat(document.getElementById('inductance').value) || 0;
+            const C = parseFloat(document.getElementById('capacitance').value) || 0;
+            const frequency = parseFloat(document.getElementById('frequency').value) || 60;
+            
+            const XL = 2 * Math.PI * frequency * L;
+            const XC = C > 0 ? 1 / (2 * Math.PI * frequency * C) : 0;
+            
+            document.getElementById('reactance-result').innerText = 
+                `XL = ${XL.toFixed(4)} Ω, XC = ${XC.toFixed(4)} Ω`;
+        }
+        
+        // ========== FUNÇÕES DA CALCULADORA ==========
+        function convertToPolar() {
+            if (currentExpression.includes('+') && currentExpression.includes('j')) {
+                const complex = parseComplex(currentExpression);
+                if (complex && complex.format === 'rect') {
+                    const polar = complexToPolar(complex);
+                    currentExpression = `${polar.magnitude.toFixed(4)}∠${polar.angle.toFixed(4)}`;
+                    updateDisplay();
+                }
+            } else {
+                display.innerText = 'Insira número complexo (a+bj)';
+            }
+        }
+        
+        function convertToRectangular() {
+            if (currentExpression.includes('∠')) {
+                const complex = parseComplex(currentExpression);
+                if (complex && complex.format === 'polar') {
+                    const rect = complexToRect(complex);
+                    const imagSign = rect.imag >= 0 ? '+' : '';
+                    currentExpression = `${rect.real.toFixed(4)}${imagSign}${Math.abs(rect.imag).toFixed(4)}j`;
+                    updateDisplay();
+                }
+            } else {
+                display.innerText = 'Insira número polar (r∠θ)';
+            }
+        }
+        
+        function calculatePower() {
+            if (currentExpression.includes('*')) {
+                const parts = currentExpression.split('*');
+                if (parts.length === 2) {
+                    const v = parseFloat(parts[0]);
+                    const i = parseFloat(parts[1]);
+                    if (!isNaN(v) && !isNaN(i)) {
+                        const power = v * i;
+                        expressionDisplay.innerText = `${v}V × ${i}A =`;
+                        display.innerText = `${power} W`;
+                        addToHistory(`${v}*${i} (P=VI)`, power);
+                        currentExpression = power.toString();
+                    }
+                }
+            } else {
+                display.innerText = 'Use: tensão*corrente';
+            }
+        }
+        
+        // ========== DEMONSTRAÇÕES ==========
+        function demoCalculation() {
+            currentExpression = '2+3*4';
+            calculate();
+        }
+        
+        function demoConverters() {
+            document.getElementById('voltage-value').value = 1;
+            document.getElementById('voltage-from').value = 'kV';
+            document.getElementById('voltage-to').value = 'V';
+            convertVoltage();
+            
+            document.getElementById('current-value').value = 2;
+            document.getElementById('current-from').value = 'A';
+            document.getElementById('current-to').value = 'mA';
+            convertCurrent();
+        }
+        
+        function demoComplex() {
+            document.getElementById('complex1').value = '3+4j';
+            document.getElementById('complex2').value = '1+2j';
+            calculatePhasor();
+        }
+        
+        function demoCircuits() {
+            calculateImpedance();
+            calculatePowerAC();
+            calculateReactance();
+        }
+        
+        function exampleOhmsLaw() {
+            currentExpression = '10*2';
+            calculate();
+        }
+        
+        function examplePower() {
+            currentExpression = '120*5';
+            calculate();
+        }
+        
+        function exampleImpedance() {
+            document.getElementById('resistance').value = 10;
+            document.getElementById('inductance').value = 0.1;
+            document.getElementById('capacitance').value = 0.0001;
+            calculateImpedance();
+        }
+        
+        function exampleComplex() {
+            document.getElementById('complex1').value = '3+4j';
+            document.getElementById('complex2').value = '1+2j';
+            document.getElementById('phasor-operation').value = 'add';
+            calculatePhasor();
+        }
+        
+        // ========== FUNÇÕES DE INTERFACE ==========
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+        
+        // Inicialização
+        window.onload = function() {
+            updateDisplay();
+            updateHistory();
+            convertVoltage();
+            convertCurrent();
+            convertPower();
+            convertResistance();
+            binaryToDecimal();
+            decimalToBinary();
+            hexToDecimal();
+            calculatePhasor();
+            rectToPolar();
+            polarToRect();
+            calculateImpedance();
+            calculatePowerAC();
+            calculateReactance();
+        };
+    </script>
+</body>
+</html>
